@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>مارک | ثبت و محاسبه بازی</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f31;--panel2:#1b2940;--line:#2b3a53;--text:#f4f7fb;--muted:#aab7ca;--blue:#5b8cff;--orange:#f2a65a;--green:#35c98a;--red:#ff6b75}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182744 0,#0b1220 58%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh;padding:24px 14px 50px}
+main{max-width:760px;margin:auto}.top{text-align:center;margin:6px 0 22px}.eyebrow{font-size:12px;color:#9db5e6;letter-spacing:1px}.top h1{font-size:30px;margin:9px 0 6px}.top p{color:var(--muted);font-size:13px;margin:0}
+.card{background:linear-gradient(145deg,#18243a,#131d2e);border:1px solid var(--line);border-radius:19px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0002}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:11px}.team{background:var(--panel2);border:1px solid var(--line);padding:13px;border-radius:14px}.team label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}.team input{width:100%;font-size:16px;font-weight:bold}
+input{font:inherit;color:var(--text);background:#0d1728;border:1px solid #34445f;border-radius:10px;padding:12px;outline:none;min-width:0}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #5b8cff20}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:12px}.score{background:#111b2c;border:1px solid var(--line);border-radius:16px;padding:15px;text-align:center;position:relative;overflow:hidden}.score:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--blue)}.score.opponent:before{background:var(--orange)}.score .name{font-size:13px;color:var(--muted)}.big{font-size:36px;font-weight:800;direction:ltr;margin:9px 0 5px}.breakdown{font-size:12px;color:var(--muted)}.breakdown b{color:var(--text);font-size:14px}.progress{height:7px;background:#26344b;border-radius:20px;margin-top:13px;overflow:hidden}.progress i{display:block;height:100%;background:var(--blue);width:0%;border-radius:20px}.opponent .progress i{background:var(--orange)}
+.winner{display:none;text-align:center;border:1px solid #258b65;background:linear-gradient(130deg,#123d35,#14352f);padding:17px;border-radius:15px;margin-top:13px}.winner.show{display:block}.winner strong{font-size:21px;color:#7df0bd}.winner p{font-size:12px;color:#c1e8d8;margin:7px 0 0}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.section-head h2{font-size:17px;margin:0}.hint{font-size:11px;color:var(--muted);line-height:1.8;margin:0 0 12px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer}.add{background:#263c60;color:#dce8ff}.remove{background:#3a202c;color:#ffadb4;padding:8px 10px;font-size:12px}.primary{background:var(--blue);color:white}.secondary{background:#263449;color:#e2eaf6}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.hand{display:grid;grid-template-columns:44px 1fr 1fr 38px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #29374d}.hand:last-child{border-bottom:0}.hand-num{color:#8fa5c8;font-size:13px;text-align:center}.hand label{display:block;color:var(--muted);font-size:10px;margin:0 0 5px}.hand input{width:100%;padding:10px 8px;text-align:center;font-size:16px;direction:ltr}.hand .remove{padding:8px 0}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
+.note{font-size:11px;color:#91a0b5;text-align:center;line-height:1.9;margin:18px 5px}
+@media(max-width:440px){body{padding:17px 10px}.card{padding:13px}.top h1{font-size:25px}.big{font-size:30px}.hand{grid-template-columns:27px 1fr 1fr 32px;gap:6px}.hand input{font-size:14px;padding:10px 3px}.teams{gap:7px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="eyebrow">MARK SCOREBOARD</div>
+ <h1>🏆 بازی مارک</h1>
+ <p>امتیاز هر دست را ثبت کن؛ نتیجه به‌صورت لحظه‌ای محاسبه می‌شود.</p>
+</header>
+
+<section class="card">
+ <div class="teams">
+  <div class="team"><label for="ourName">نام تیم ما</label><input id="ourName" value="تیم ما" maxlength="24"></div>
+  <div class="team"><label for="theirName">نام تیم حریف</label><input id="theirName" value="تیم شما" maxlength="24"></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="scoreboard">
+  <div class="score">
+   <div class="name" id="ourTitle">تیم ما</div>
+   <div class="big" id="ourTotal">۰</div>
+   <div class="breakdown"><b id="ourSets">۰</b> دسته کامل + <b id="ourRem">۰</b> خورده</div>
+   <div class="progress"><i id="ourBar"></i></div>
+  </div>
+  <div class="score opponent">
+   <div class="name" id="theirTitle">تیم شما</div>
+   <div class="big" id="theirTotal">۰</div>
+   <div class="breakdown"><b id="theirSets">۰</b> دسته کامل + <b id="theirRem">۰</b> خورده</div>
+   <div class="progress"><i id="theirBar"></i></div>
+  </div>
+ </div>
+ <div class="winner" id="winner"><strong id="winnerText"></strong><p>شرط پیروزی: ۶ دسته کامل و ۱۲۰ امتیاز اضافه (مجموع ۱۱۱۰)</p></div>
+</section>
+
+<section class="card">
+ <div class="section-head"><h2>ثبت امتیاز دست‌ها</h2><button class="add" id="addHand">＋ افزودن دست</button></div>
+ <p class="hint">در هر دست، امتیاز هر دو تیم را وارد کن. اگر یک تیم امتیازی نگرفته، عدد صفر را وارد کن. جمع امتیازها خودکار به‌روزرسانی می‌شود.</p>
+ <div id="hands"></div>
+ <div class="actions">
+  <button class="secondary" id="reset">شروع بازی جدید</button>
+  <button class="primary" id="export">کپی نتیجه بازی</button>
+ </div>
+</section>
+<p class="note">محاسبه زنده است و اطلاعات بازی در همین مرورگر ذخیره می‌شود. برای دیدن یک بازی مشترک روی چند دستگاه، در آینده باید ذخیره‌سازی آنلاین اضافه کنیم.</p>
+</main>
+<script>
+const KEY='mark-live-game-v1', TARGET=1110, UNIT=165;
+const $=id=>document.getElementById(id);
+let hands=[];
+const fa=n=>Number(n).toLocaleString('fa-IR');
+function safeName(v,fallback){return v.trim()||fallback}
+function save(){localStorage.setItem(KEY,JSON.stringify({hands,ourName:$('ourName').value,theirName:$('theirName').value}))}
+function renderHands(){
+ const root=$('hands');root.innerHTML='';
+ if(!hands.length){const e=document.createElement('div');e.className='empty';e.textContent='هنوز دستی ثبت نشده است. از «افزودن دست» شروع کن.';root.append(e)}
+ hands.forEach((h,i)=>{
+  const row=document.createElement('div');row.className='hand';
+  const num=document.createElement('div');num.className='hand-num';num.textContent=fa(i+1);
+  const a=document.createElement('div'),b=document.createElement('div');
+  const la=document.createElement('label');la.textContent=safeName($('ourName').value,'تیم ما');
+  const lb=document.createElement('label');lb.textContent=safeName($('theirName').value,'تیم شما');
+  const ia=document.createElement('input');ia.type='number';ia.min='0';ia.step='1';ia.inputMode='numeric';ia.placeholder='۰';ia.value=h.ours;
+  const ib=document.createElement('input');ib.type='number';ib.min='0';ib.step='1';ib.inputMode='numeric';ib.placeholder='۰';ib.value=h.theirs;
+  ia.setAttribute('aria-label',`امتیاز ${la.textContent} در دست ${i+1}`);ib.setAttribute('aria-label',`امتیاز ${lb.textContent} در دست ${i+1}`);
+  ia.addEventListener('input',()=>{h.ours=ia.value;update()});ib.addEventListener('input',()=>{h.theirs=ib.value;update()});
+  a.append(la,ia);b.append(lb,ib);
+  const del=document.createElement('button');del.className='remove';del.textContent='×';del.title='حذف این دست';del.addEventListener('click',()=>{hands.splice(i,1);renderHands();update()});
+  row.append(num,a,b,del);root.append(row);
+ });
+}
+function total(key){return hands.reduce((s,h)=>s+(Number(h[key])||0),0)}
+function update(){
+ const ours=total('ours'),theirs=total('theirs');
+ const os=Math.floor(ours/UNIT),or=ours%UNIT,ts=Math.floor(theirs/UNIT),tr=theirs%UNIT;
+ $('ourTitle').textContent=safeName($('ourName').value,'تیم ما');$('theirTitle').textContent=safeName($('theirName').value,'تیم شما');
+ $('ourTotal').textContent=fa(ours);$('theirTotal').textContent=fa(theirs);
+ $('ourSets').textContent=fa(os);$('ourRem').textContent=fa(or);$('theirSets').textContent=fa(ts);$('theirRem').textContent=fa(tr);
+ $('ourBar').style.width=Math.min(100,ours/TARGET*100)+'%';$('theirBar').style.width=Math.min(100,theirs/TARGET*100)+'%';
+ const won=$('winner');won.classList.remove('show');
+ if(ours>=TARGET||theirs>=TARGET){
+  let winner=ours>=TARGET&&theirs>=TARGET?'هر دو تیم به حد نصاب رسیده‌اند':ours>=TARGET?safeName($('ourName').value,'تیم ما'):safeName($('theirName').value,'تیم شما');
+  $('winnerText').textContent=winner==='هر دو تیم به حد نصاب رسیده‌اند'?winner:`🎉 ${winner} برنده بازی شد!`;
+  won.classList.add('show');
+ }
+ save();
+}
+$('addHand').addEventListener('click',()=>{hands.push({ours:'',theirs:''});renderHands();update();$('hands').lastElementChild?.querySelector('input')?.focus()});
+$('ourName').addEventListener('input',()=>{renderHands();update()});$('theirName').addEventListener('input',()=>{renderHands();update()});
+$('reset').addEventListener('click',()=>{if(confirm('تمام امتیازهای این بازی پاک شود و بازی جدید شروع شود؟')){hands=[];$('ourName').value='تیم ما';$('theirName').value='تیم شما';renderHands();update()}});
+$('export').addEventListener('click',async()=>{
+ const o=total('ours'),t=total('theirs');
+ const result=`نتیجه بازی مارک\n${safeName($('ourName').value,'تیم ما')}: ${o} امتیاز (${Math.floor(o/165)} دسته کامل و ${o%165} خورده)\n${safeName($('theirName').value,'تیم شما')}: ${t} امتیاز (${Math.floor(t/165)} دسته کامل و ${t%165} خورده)\nتعداد دست‌ها: ${hands.length}`;
+ try{await navigator.clipboard.writeText(result);$('export').textContent='کپی شد ✓';setTimeout(()=>$('export').textContent='کپی نتیجه بازی',1500)}catch(e){prompt('نتیجه را کپی کن:',result)}
+});
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old){hands=Array.isArray(old.hands)?old.hands:[];$('ourName').value=old.ourName||'تیم ما';$('theirName').value=old.theirName||'تیم شما'}}catch(e){}
+renderHands();update();
+</script>
+</body></html>
